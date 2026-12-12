@@ -19,7 +19,10 @@ internal class ModelName(config: Config) : Rule(config) {
         Issue(javaClass.simpleName, Severity.Style, "Give model types a Model suffix.", Debt.TEN_MINS)
 
     private val exemptSupertypes: List<String> by config(
-        listOf("Activity", "Application", "Exception", "Fragment", "Observer", "Parcelable", "Serializable", "Service", "View", "Worker"),
+        listOf(
+            "Activity", "Application", "ContentProvider", "Exception", "FileProvider", "Fragment", "Observer",
+            "Parcelable", "Serializable", "Service", "View", "Worker",
+        ),
     )
 
     override fun visitClass(klass: KtClass) {
@@ -27,6 +30,7 @@ internal class ModelName(config: Config) : Rule(config) {
         val name = klass.name ?: return
         if (klass.isInterface() || klass.isEnum() || klass.isAnnotation()) return
         if (klass.isSealed() || klass.isClosedVariant()) return
+        if (klass.extendsAndroidReceiver()) return
         if (name.endsWith("Model", ignoreCase = true) || klass.superTypeListEntries.isEmpty()) return
         if (klass.superTypeListEntries.any { entry -> exemptSupertypes.any { entry.simpleTypeName().endsWith(it) } }) return
         report(CodeSmell(issue, Entity.from(klass), "A derived model type should use the Model suffix."))
@@ -39,4 +43,15 @@ internal fun KtClass.isClosedVariant(): Boolean {
     if (this is KtEnumEntry) return true
     val parent = PsiTreeUtil.getParentOfType(this, KtClass::class.java) ?: return false
     return parent.isSealed() && superTypeListEntries.any { it.simpleTypeName() == parent.name }
+}
+
+internal fun KtClass.extendsAndroidReceiver(): Boolean {
+    val frameworkType = "android.content.BroadcastReceiver"
+    val importedNames =
+        containingKtFile.importDirectives
+            .filter { it.importedFqName?.asString() == frameworkType }
+            .map { it.aliasName ?: "BroadcastReceiver" }
+    return superTypeListEntries.any { entry ->
+        entry.typeReference?.text == frameworkType || entry.typeReference?.text in importedNames
+    }
 }

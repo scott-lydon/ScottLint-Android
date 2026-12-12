@@ -18,12 +18,15 @@ internal class StoredProperties(config: Config) : Rule(config) {
     override val issue =
         Issue(javaClass.simpleName, Severity.Maintainability, "Model state only where it is needed.", Debt.TWENTY_MINS)
 
-    private val exemptSupertypes: List<String> by config(listOf("Activity", "Application", "Fragment", "Migration", "Service", "Worker"))
+    private val exemptSupertypes: List<String> by config(
+        listOf("Activity", "Application", "ContentProvider", "FileProvider", "Fragment", "Migration", "Service", "Worker"),
+    )
 
     override fun visitClass(klass: KtClass) {
         super.visitClass(klass)
         if (klass.isInterface() || klass.isEnum() || klass.isAnnotation()) return
         if (klass.isSealed() || klass.isClosedVariant()) return
+        if (klass.extendsAndroidReceiver()) return
         if (klass.hasModifier(KtTokens.VALUE_KEYWORD) || klass.hasModifier(KtTokens.ABSTRACT_KEYWORD)) return
         if (klass.superTypeListEntries.any { entry -> exemptSupertypes.any { entry.simpleTypeName().endsWith(it) } }) return
         val count =

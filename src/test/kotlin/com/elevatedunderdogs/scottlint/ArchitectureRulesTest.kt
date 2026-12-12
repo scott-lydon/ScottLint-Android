@@ -50,10 +50,27 @@ class ArchitectureRulesTest {
             class Session : SessionContract
             class SessionModel : SessionContract
             class MainScreen : android.app.Activity()
+            class ReferralImageSource : androidx.core.content.FileProvider()
+            class SettingsSource : android.content.ContentProvider()
+            class RemoteSource : DataProvider()
             class Catalog
             sealed class Result { data class Empty(val code: Int) : Result() }
             """.trimIndent()
+        assertEquals(2, ModelName(TestConfig()).lint(source).size)
+    }
+
+    @Test
+    fun recognizesAndroidReceiversWithoutExemptingApplicationModels() {
+        val source =
+            """
+            import android.content.BroadcastReceiver as PlatformReceiver
+
+            class DeclineReceiver : PlatformReceiver()
+            class ReminderReceiver : android.content.BroadcastReceiver()
+            class RemoteSource : example.BroadcastReceiver()
+            """.trimIndent()
         assertEquals(1, ModelName(TestConfig()).lint(source).size)
+        assertEquals(1, StoredProperties(TestConfig()).lint(source).size)
     }
 
     @Test
@@ -126,11 +143,14 @@ class ArchitectureRulesTest {
                 fun edit() { val value = name }
             }
             class Editor(val name: String) { val value by lazy { name } }
+            class ReferralImageSource : androidx.core.content.FileProvider()
+            class SettingsSource : android.content.ContentProvider()
+            class RemoteSource : DataProvider()
             @JvmInline value class MeetingId(val value: String)
             enum class Status { LIVE, DONE }
             sealed class Result { data class Error(val message: String) : Result() }
             """.trimIndent()
-        assertEquals(1, StoredProperties(TestConfig()).lint(source).size)
+        assertEquals(2, StoredProperties(TestConfig()).lint(source).size)
     }
 
     @Test
