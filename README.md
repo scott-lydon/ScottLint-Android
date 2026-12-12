@@ -1,21 +1,52 @@
 # ScottLint Android
 
-A Detekt plugin for Kotlin adaptations of the custom rules in
-[ScottLint](https://github.com/scott-lydon/ScottLint/tree/208fd75).
+ScottLint Android adapts the 16 custom checks in the
+[ScottLint Swift fork](https://github.com/scott-lydon/ScottLint/tree/208fd75a5cd236f7d3b86a3e0caf87c63ca9f705)
+to Kotlin and adds a two-line comment convention. It runs as a Detekt 1.23.6 plugin on JDK 17 or newer.
 
-| Rule | Behavior |
+## Install
+
+1. Download `scottlint-android-0.2.0.jar` from the [release](https://github.com/scott-lydon/ScottLint-Android/releases/tag/v0.2.0).
+2. Add the JAR to Detekt in the modules you want to analyze.
+
+   ```kotlin
+   dependencies {
+       detektPlugins(files(rootProject.file("tools/scottlint-android-0.2.0.jar")))
+   }
+   ```
+
+3. Merge the [ScottLint configuration](config/detekt.yml) into your Detekt YAML. Set `ownedHosts`
+   and `ownedBaseExpressions` for your app, then run `./gradlew detekt`. A build can enable or
+   set severity for each rule independently.
+
+## Rule mapping
+
+| ScottLint Swift rule | Android rule and behavior |
 | --- | --- |
-| `CommentSize` | Allows at most two physical lines in a comment or consecutive line-comment group, with at most 100 characters per occupied source line. |
-| `DeclarationNames` | Ports the forbidden name check and the adapter, factory, coordinator, and protocol naming conventions to Kotlin declarations. |
-| `PrivateConstructors` | Ports the singleton constructor check. Classes with only private constructors are flagged, with enum, sealed, and annotation classes exempt. |
-| `RecursiveNames` | Compares the longest contiguous part of names in the same lexical scope. The threshold is 50% for callers and callees and 75% otherwise. Kotlin overloads, overrides, JNI declarations, and test sources are excluded. |
-| `SharedWebContracts` | Flags first-party URL literals with endpoint paths in production Kotlin. Use `AkinTransport` for shared HTTP requests. Configured asset paths and third-party URLs are allowed. |
+| `forbidden_var` | `DeclarationNames` flags a variable named `forbidden`. |
+| `swiftlint_dev_avoid_adapter` | `DeclarationNames` flags Adapter or Adaptor in interface names. |
+| `swiftlint_dev_avoid_factory` | `DeclarationNames` flags Factory in type names and Build prefixes on variables. |
+| `swiftlint_dev_computed_property` | `ComputedProperty` suggests a property for a parameterless method with an explicit value type. Overrides, suspend functions, and framework entry points are exempt. |
+| `swiftlint_dev_fbm_web_calls` | `SharedWebContracts` checks first-party literal URLs, aliases, interpolation, concatenation, and supported URL builders. Ktor and Retrofit checks are opt-in for first-party modules. |
+| `swiftlint_dev_file_length` | `FileLengthWarning` and `FileLength` default to the 150-line warning and 200-line error. Top-level extension declarations can be excluded. |
+| `swiftlint_dev_lower_stack_traces_in_extensions` | `ReceiverExtension` suggests moving a sequence of accesses on one parameter or local receiver into a Kotlin extension. |
+| `swiftlint_dev_more_than_one_stored_property` | `StoredProperties` counts constructor and backing properties. Kotlin value types and configured framework types are exempt. |
+| `swiftlint_dev_no_coordinator` | `DeclarationNames` flags Coordinator in types or as a variable prefix. |
+| `swiftlint_dev_no_model_in_names` | `ModelName` checks for a Model suffix on derived types, with Android framework and serialization exemptions. |
+| `swiftlint_dev_no_protocol_in_protocol` | `DeclarationNames` flags Protocol in interface names. |
+| `swiftlint_dev_no_singletons` | `PrivateConstructors` checks classes with only private constructors. `MutableSingleton` flags mutable properties on named Kotlin objects and companions. |
+| `swiftlint_dev_one_definition_per_file` | `OneTypePerFile` checks top-level types. Kotlin interface inheritance provides the composition exception. |
+| `swiftlint_dev_one_property_per_protocol` | `SingleInterfaceMember` counts directly declared interface callables. |
+| `swiftlint_dev_recursive_names` | `RecursiveNames` applies the 50% and 75% contiguous-name thresholds within a Kotlin lexical scope. Overloads, overrides, and JNI declarations are exempt. |
+| `swiftlint_dev_shallow_stack_preference` | `ShallowCallStack` reports same-class ViewModel call chains deeper than three edges. |
+| Android comment convention | `CommentSize` applies a two-line cap to each comment or consecutive group and a 100-character cap to each occupied source line. |
 
-Build the Detekt plugin with `./gradlew check jar` on JDK 17 or newer.
-Add the JAR from `build/libs` to the consumer's `detektPlugins` configuration.
-Use Detekt 1.23.6 and configure the `scottlint` rule set in the consumer's YAML.
+The call and URL checks are source based. They resolve supported expressions in the same file.
+They cannot identify arbitrary runtime URLs, inherited or cross-file call chains, or route
+ownership inferred from dependency injection. Ktor and Retrofit relative paths should be
+enabled only where the declarations represent first-party endpoints.
 
-The port covers the rules above. ScottLint's Swift-specific type layout, stored-property,
-computed-property, extension, and call-stack rules remain unported. The singleton check
-covers constructors. Kotlin `object` declarations have different construction semantics. Detekt separately covers Kotlin size and complexity. The shared-web rule
-checks literal URLs and does not trace URL values built from variables across calls.
+## Build
+
+Run `./gradlew check jar` to run the rule tests and build the plugin, or
+`./gradlew publishToMavenLocal` to install it locally for Gradle consumers.

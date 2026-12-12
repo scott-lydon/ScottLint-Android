@@ -40,7 +40,7 @@ internal class DeclarationNames(config: Config) : Rule(config) {
 
     private fun checkVariable(declaration: KtNamedDeclaration) {
         val name = declaration.name?.lowercase() ?: return
-        if (name == "forbidden" || name.startsWith("coordinator")) flag(declaration, name)
+        if (name == "forbidden" || name.startsWith("coordinator") || name.startsWith("build")) flag(declaration, name)
     }
 
     private fun flag(

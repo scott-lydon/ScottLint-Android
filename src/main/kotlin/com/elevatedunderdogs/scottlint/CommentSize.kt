@@ -17,6 +17,7 @@ internal class CommentSize(config: Config) : Rule(config) {
 
     override fun visitKtFile(file: KtFile) {
         val document = file.viewProvider.document ?: return
+        val source = file.text
         val comments = PsiTreeUtil.findChildrenOfType(file, PsiComment::class.java).sortedBy { it.textOffset }
         var previous: PsiComment? = null
         var groupSize = 0
@@ -24,7 +25,7 @@ internal class CommentSize(config: Config) : Rule(config) {
         for (comment in comments) {
             val start = document.getLineNumber(comment.textOffset)
             val end = document.getLineNumber(comment.textRange.endOffset - 1)
-            val continued = previous?.let { continuesLineComment(it, comment, file.text) } == true
+            val continued = previous?.let { continuesLineComment(it, comment, source) } == true
             groupSize = if (continued) groupSize + 1 else end - start + 1
 
             if (groupSize == MAX_LINES + 1 || !continued && groupSize > MAX_LINES) {

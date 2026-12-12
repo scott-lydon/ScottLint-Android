@@ -1,0 +1,43 @@
+scottlint:
+  active: true
+  CommentSize:
+    active: true
+  ComputedProperty:
+    active: true
+  DeclarationNames:
+    active: true
+  FileLength:
+    active: true
+    maxLines: 200
+  FileLengthWarning:
+    active: true
+    maxLines: 150
+    severity: warning
+  ModelName:
+    active: true
+  MutableSingleton:
+    active: true
+  OneTypePerFile:
+    active: true
+  PrivateConstructors:
+    active: true
+  ReceiverExtension:
+    active: true
+  RecursiveNames:
+    active: true
+    excludes: ['**/src/test/**', '**/src/androidTest/**']
+  ShallowCallStack:
+    active: true
+    maxDepth: 3
+    viewModelsOnly: true
+  SharedWebContracts:
+    active: true
+    ownedHosts: []
+    ownedBaseExpressions: []
+    allowedPaths: ['/health']
+    checkKtorRoutes: false
+    checkRetrofitRoutes: false
+  SingleInterfaceMember:
+    active: true
+  StoredProperties:
+    active: true

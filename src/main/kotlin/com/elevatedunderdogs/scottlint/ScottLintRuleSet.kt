@@ -12,10 +12,20 @@ class ScottLintRuleSet : RuleSetProvider {
             ruleSetId,
             listOf(
                 CommentSize(config),
+                ComputedProperty(config),
                 DeclarationNames(config),
+                FileLength(config),
+                FileLengthWarning(config),
+                ModelName(config),
+                MutableSingleton(config),
+                OneTypePerFile(config),
                 PrivateConstructors(config),
+                ReceiverExtension(config),
                 RecursiveNames(config),
+                ShallowCallStack(config),
                 SharedWebContracts(config),
+                SingleInterfaceMember(config),
+                StoredProperties(config),
             ),
         )
 }
